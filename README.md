@@ -60,8 +60,6 @@ docker compose up --build
 
 Sobe o Postgres e a API. O Swagger fica em http://localhost:8080/swagger-ui.html.
 
-Para rodar pela IDE, suba só o banco (`docker compose up -d postgres`) e inicie a aplicação com Java 21. A conexão é configurada pelas variáveis `DB_URL`, `DB_USER` e `DB_PASSWORD`, com padrões para desenvolvimento local.
-
 ## Endpoints
 
 | Método | Rota | Descrição | Respostas |
