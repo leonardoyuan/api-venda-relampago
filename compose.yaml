@@ -29,5 +29,15 @@ services:
       postgres:
         condition: service_healthy
 
+  # Demonstração: docker compose run --rm teste-concorrencia
+  teste-concorrencia:
+    image: curlimages/curl
+    profiles: [demo]
+    entrypoint: ["sh", "/scripts/teste-concorrencia.sh"]
+    volumes:
+      - ./scripts:/scripts:ro
+    depends_on:
+      - app
+
 volumes:
   pgdata:

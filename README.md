@@ -91,15 +91,23 @@ Os erros seguem o padrão **Problem Details (RFC 9457)**, e erros de validação
 
 ### Vendo a concorrência na prática
 
-Com a API rodando e um produto com 10 unidades, dispare 100 compras ao mesmo tempo (Linux, macOS ou Git Bash):
+Um comando cadastra um produto com 10 unidades e dispara 100 compras simultâneas por HTTP:
 
 ```bash
-seq 1 100 | xargs -P 100 -I{} curl -s -o /dev/null -w '%{http_code}\n' \
-  -X POST localhost:8080/pedidos -H "Content-Type: application/json" \
-  -d '{"produtoId": 1, "quantidade": 1}' | sort | uniq -c
+docker compose run --rm teste-concorrencia
 ```
 
-Resultado: exatamente **10 respostas `201`** e **90 respostas `409`**, com estoque final 0.
+```
+Estoque inicial:      10
+Compras disparadas:   100
+Aprovadas (201):      10
+Recusadas (409):      90
+Estoque final:        0
+
+OK: exatamente 10 vendas, nenhuma acima do estoque.
+```
+
+Sobe a API e o banco se ainda não estiverem rodando. O script fica em [`scripts/teste-concorrencia.sh`](scripts/teste-concorrencia.sh).
 
 ## Testes
 
