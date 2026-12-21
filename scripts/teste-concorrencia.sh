@@ -10,6 +10,7 @@ COMPRADORES="${COMPRADORES:-100}"
 echo "Aguardando a API ficar pronta..."
 until curl -sf "$API/v3/api-docs" > /dev/null; do sleep 1; done
 
+# Cadastra o produto e guarda o número (id) que a API devolveu
 PRODUTO_ID=$(curl -sf -X POST "$API/produtos" -H 'Content-Type: application/json' \
 	-d "{\"nome\": \"Produto de teste\", \"preco\": 100.00, \"estoque\": $ESTOQUE}" \
 	| sed -n 's/.*"id":\([0-9]*\).*/\1/p')
@@ -17,11 +18,14 @@ PRODUTO_ID=$(curl -sf -X POST "$API/produtos" -H 'Content-Type: application/json
 echo "Produto $PRODUTO_ID criado com $ESTOQUE unidades."
 echo "Disparando $COMPRADORES compras simultâneas..."
 
+# Faz todas as compras ao mesmo tempo, como se fossem várias pessoas clicando juntas.
+# De cada compra, guarda só a resposta: 201 = comprou, 409 = acabou o estoque.
 RESULTADOS=$(seq 1 "$COMPRADORES" | xargs -P "$COMPRADORES" -I{} \
 	curl -s -o /dev/null -w '%{http_code}\n' -X POST "$API/pedidos" \
 	-H 'Content-Type: application/json' \
 	-d "{\"produtoId\": $PRODUTO_ID, \"quantidade\": 1}")
 
+# Conta quantas compras deram certo e quantas foram recusadas
 APROVADAS=$(echo "$RESULTADOS" | grep -c '^201$' || true)
 RECUSADAS=$(echo "$RESULTADOS" | grep -c '^409$' || true)
 OUTRAS=$((COMPRADORES - APROVADAS - RECUSADAS))
