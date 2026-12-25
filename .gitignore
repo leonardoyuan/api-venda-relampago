@@ -34,6 +34,3 @@ build/
 
 ### Variáveis de ambiente locais ###
 .env
-
-### Claude Code (configuração local) ###
-.claude/settings.local.json
